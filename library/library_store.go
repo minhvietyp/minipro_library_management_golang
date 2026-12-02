@@ -1,9 +1,9 @@
 package library
 
 import (
-	"flag"
 	"fmt"
 	"library-system/models"
+	"strings"
 	"time"
 )
 
@@ -39,6 +39,8 @@ func (lib *Library) AddBooksStore(id, title, author string) error {
 // Lay du lieu tu map day vo slice
 func (lib *Library) ListBooksStore() []models.Book {
 	books := make([]models.Book, 0, len(lib.books))
+	//slide tra ve key va value
+	//map return value va bool(exist)
 	for _, book := range lib.books {
 		books = append(books, book)
 	}
@@ -47,7 +49,7 @@ func (lib *Library) ListBooksStore() []models.Book {
 
 func (lib *Library) AddBorrowersStore(id, name, email string) error {
 	if _, exists := lib.borrowers[id]; exists {
-		return fmt.Errorf("Sach voi id %s da  ton tai:", id)
+		return fmt.Errorf("Nguoi voi id %s da  ton tai:", id)
 	}
 	lib.borrowers[id] = models.Borrower{
 		Id:    id,
@@ -83,7 +85,7 @@ func (lib *Library) BorrowBooksStore(id, bookId, borrowerId string) error {
 		return fmt.Errorf("Giao dich voi ID %s da ton tai", id)
 	}
 	// cap nhat trang thai sach va luu nguoc lai vao trong list book
-	book.IsAvailable = true
+	book.IsAvailable = false
 	lib.books[bookId] = book
 	lib.transactions[id] = models.Transaction{
 		TransactionId: id,
@@ -132,7 +134,7 @@ func (lib *Library) ReturnBookStore(transactionId  string) error {
 		return fmt.Errorf("Sach voi Id %s khong ton tai", transaction.BookId)
 	}
 
-	book.IsAvailable = false
+	book.IsAvailable = true
 	lib.books[transaction.BookId] = book
 
 	//update returnDate of transaction
@@ -142,3 +144,17 @@ func (lib *Library) ReturnBookStore(transactionId  string) error {
 
 	return nil
 }
+
+func (lib *Library) SearchBooksStore (query string) []models.Book {
+	query = strings.ToLower(query)
+
+	var results []models.Book
+	for _, book := range lib.books {
+		if strings.Contains(strings.ToLower(book.Title), query) || strings.Contains(strings.ToLower(book.Author), query) {
+			results = append(results, book)
+		}
+	}
+
+	return results
+
+} 

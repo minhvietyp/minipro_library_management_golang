@@ -29,7 +29,7 @@ func ListBook(lib *Library) error {
 	}
 	for _, book := range books {
 		status := "Con"
-		if book.IsAvailable {
+		if !book.IsAvailable {
 			status = "Da muon"
 		}
 		fmt.Printf("id : %s, Tieu de: %s, Tac gia: %s, Trang thai: %s", book.Id, book.Title, book.Author, status)
@@ -110,5 +110,19 @@ func ReturnBook(lib *Library) error {
 }
 
 func SearchBook(lib *Library) error {
+	query := utils.GetNoneEmptyString("NHap tieu de hoac ten tac gia de tim kiem: ")
+
+	books := lib.SearchBooksStore(query)
+	if len(books) == 0 {
+		fmt.Println("Khong tim thay sach voi noi dung tren")
+		return nil
+	}
+	for _, book := range books {
+		status := "Con"
+		if !book.IsAvailable {
+			status = "Da muon"
+		}
+		fmt.Printf("id : %s, Tieu de: %s, Tac gia: %s, Trang thai: %s\n", book.Id, book.Title, book.Author, status)
+	}
 	return nil
 }

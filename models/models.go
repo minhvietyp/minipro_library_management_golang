@@ -7,7 +7,6 @@ type Book struct {
 	Title       string
 	Author      string
 	IsAvailable bool
-	borrowerId  string
 }
 
 type Borrower struct {
@@ -17,7 +16,7 @@ type Borrower struct {
 }
 
 type Transaction struct {
-	TransactionId         string
+	TransactionId string
 	BookId     string
 	BorrowerId string
 	BorrowDate time.Time
